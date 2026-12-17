@@ -1129,9 +1129,27 @@ async def send_question(chat_id, questions, idx):
     await asyncio.sleep(1)
     await send_question(chat_id, questions, idx + 1)
 
+# ================== RENDER UCHUN WEB SERVER ==================
+from aiohttp import web
+import os
+
+async def health(request):
+    return web.Response(text="Bot ishlayapti!")
+
+async def start_web():
+    app = web.Application()
+    app.router.add_get("/", health)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    print(f"Web server {port}-portda ishga tushdi")
+
 # ================== ISHGA TUSHIRISH ==================
 async def main():
     print("Bot ishga tushdi...")
+    asyncio.create_task(start_web())
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
